@@ -25,6 +25,7 @@ package dev.foxikle.customnpcs.internal.commands;
 import com.google.common.collect.Iterables;
 import dev.foxikle.customnpcs.internal.CustomNPCs;
 import dev.foxikle.customnpcs.internal.interfaces.InternalNpc;
+import dev.foxikle.customnpcs.internal.translations.Arg;
 import dev.foxikle.customnpcs.internal.utils.Msg;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
@@ -45,21 +46,29 @@ import java.util.stream.Collectors;
 @UtilityClass
 public class CommandUtils {
 
-    private static final String[] HELP_SECTIONS = new String[]{"help", "manage", "create", "delete", "edit", "movehere", "clone", "reload", "goto", "wiki", "debug", "movedata", "disabletip"};
+    private static final String[] HELP_SECTIONS = new String[]{"help", "manage", "create", "delete", "edit",
+        "movehere", "clone", "reload", "goto", "wiki", "debug", "movedata", "disabletip"};
 
     @NotNull
+    @SuppressWarnings("UnstableApiUsage")
     public static Component getHelpComponent(Locale p) {
-
-        StringBuilder builder = new StringBuilder("<tr:commands.header:%s>\n".formatted(CustomNPCs.getInstance().getPluginMeta().getVersion()));
+        Component component = Msg.get(p, "commands.header",
+            Arg.arg(CustomNPCs.getInstance().getPluginMeta().getVersion()));
 
         for (String s : HELP_SECTIONS) {
-            builder.append("""
-                    <gold><hover:show_text:<tr:commands.help.%s.aliases>><tr:commands.help.%s.syntax></hover>/<gold>\
-                    <dark_aqua><hover:show_text:<tr:commands.help.%s.hover>><tr:commands.help.%s.description></hover></dark_aqua>
-                    """.formatted(s, s, s, s));
+            component = component.appendNewline()
+                .append(
+                    Msg.get(p, "commands.help." + s + ".syntax").color(NamedTextColor.GOLD)
+                        .hoverEvent(HoverEvent.showText(Msg.get(p, "commands.help." + s + ".aliases")))
+                )
+                .appendSpace()
+                .append(
+                    Msg.get(p, "commands.help." + s + ".description").color(NamedTextColor.DARK_AQUA)
+                        .hoverEvent(HoverEvent.showText(Msg.get(p, "commands.help." + s + ".hover")))
+                );
         }
 
-        return Msg.get(p, builder.toString());
+        return component;
     }
 
     @NotNull
@@ -72,11 +81,13 @@ public class CommandUtils {
         Component message = Msg.get(p, "commands.manage.header").appendNewline();
         for (InternalNpc npc : plugin.getNPCs()) {
             if (npc.getSettings().isResilient()) {
-                Component name = Msg.format("<gray>◆<reset> ").append(Msg.format(npc.getSettings().getRawHolograms().getFirst()).appendSpace().hoverEvent(HoverEvent.showText(Msg.get(p, "commands.manage.copy_uuid")))).clickEvent(ClickEvent.copyToClipboard(npc.getUniqueID().toString())).append(Msg.get(p, "commands.manage.button.edit").appendSpace().hoverEvent(HoverEvent.showText(Msg.get(p, "commands.manage.button.edit.hover"))).clickEvent(ClickEvent.runCommand("/npc edit " + npc.getUniqueID()))).append(Msg.get(p, "commands.manage.button.delete").appendSpace().hoverEvent(HoverEvent.showText(Msg.get(p, "commands.manage.button.delete.hover"))).clickEvent(ClickEvent.suggestCommand("/npc delete " + npc.getUniqueID()))).appendNewline();
+                Component name =
+                    Msg.format("<gray>◆<reset> ").append(Msg.format(npc.getSettings().getRawHolograms().getFirst()).appendSpace().hoverEvent(HoverEvent.showText(Msg.get(p, "commands.manage.copy_uuid")))).clickEvent(ClickEvent.copyToClipboard(npc.getUniqueID().toString())).append(Msg.get(p, "commands.manage.button.edit").appendSpace().hoverEvent(HoverEvent.showText(Msg.get(p, "commands.manage.button.edit.hover"))).clickEvent(ClickEvent.runCommand("/npc edit " + npc.getUniqueID()))).append(Msg.get(p, "commands.manage.button.delete").appendSpace().hoverEvent(HoverEvent.showText(Msg.get(p, "commands.manage.button.delete.hover"))).clickEvent(ClickEvent.suggestCommand("/npc delete " + npc.getUniqueID()))).appendNewline();
                 message = message.append(name);
             }
         }
-        message = message.append(Component.text("                                                                                 ", NamedTextColor.DARK_GREEN, TextDecoration.STRIKETHROUGH));
+        message = message.append(Component.text("                                                                    " +
+            "             ", NamedTextColor.DARK_GREEN, TextDecoration.STRIKETHROUGH));
         return message;
     }
 
